@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>French verbs quiz: être, avoir, aller, faire</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --ink: #1d2433; --muted: #667085;
+    --accent: #2f5bea; --ok: #1a7f4b; --ok-bg: #e6f6ed; --bad: #c0392b; --bad-bg: #fdecea;
+    --line: #e3e6ef; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+    display: flex; justify-content: center; padding: 16px;
+  }
+  main { width: 100%; max-width: 560px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 600; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border: 1px solid var(--line); border-radius: 999px; cursor: pointer; user-select: none;
+  }
+  .chips input { accent-color: var(--accent); }
+  button {
+    font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+    padding: 10px 16px; cursor: pointer; color: var(--ink);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: .9rem; }
+  .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .prompt { font-size: 1.5rem; margin: 4px 0 6px; }
+  .prompt .blank { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--ink); }
+  .hint { color: var(--muted); margin: 0 0 16px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .options button { font-size: 1.1rem; padding: 12px; }
+  .options button.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .options button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .typein { display: flex; gap: 8px; }
+  .typein input {
+    flex: 1; font: inherit; font-size: 1.1rem; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 8px; min-width: 0;
+  }
+  .accents { display: flex; gap: 6px; margin-top: 8px; }
+  .accents button { padding: 6px 10px; }
+  .feedback { margin-top: 16px; padding: 10px 12px; border-radius: 8px; display: none; }
+  .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+  .actions { margin-top: 16px; display: flex; justify-content: flex-end; }
+  .score { font-size: 2.4rem; font-weight: 700; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+  td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  td.x { color: var(--bad); } td.v { color: var(--ok); }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--accent); }
+  .ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; font-size: .9rem; }
+  .ref div { border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .ref b { display: block; margin-bottom: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conjugaison : être, avoir, aller, faire</h1>
+  <p class="sub">Present tense (présent de l'indicatif)</p>
+
+  <!-- Setup -->
+  <section class="card" id="setup">
+    <fieldset>
+      <legend>Verbs</legend>
+      <div class="chips" id="verbChoices"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Question type</legend>
+      <div class="chips">
+        <label><input type="radio" name="mode" value="mixed" checked> Mixed</label>
+        <label><input type="radio" name="mode" value="choice"> Multiple choice</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Number of questions</legend>
+      <div class="chips">
+        <label><input type="radio" name="count" value="10" checked> 10</label>
+        <label><input type="radio" name="count" value="20"> 20</label>
+        <label><input type="radio" name="count" value="all"> All</label>
+      </div>
+    </fieldset>
+    <button class="primary" id="startBtn">Start quiz</button>
+    <details>
+      <summary>Show conjugation tables</summary>
+      <div class="ref" id="refTables"></div>
+    </details>
+  </section>
+
+  <!-- Quiz -->
+  <section class="card" id="quiz" hidden>
+    <div class="top"><span id="progressText"></span><span id="scoreText"></span></div>
+    <div class="bar"><div id="progressBar"></div></div>
+    <p class="prompt" id="prompt"></p>
+    <p class="hint" id="hint"></p>
+    <div class="options" id="options"></div>
+    <form class="typein" id="typeForm" hidden>
+      <input id="answerInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">
+      <button class="primary" type="submit">Check</button>
+    </form>
+    <div class="accents" id="accentBar" hidden></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions"><button class="primary" id="nextBtn" hidden>Next →</button></div>
+  </section>
+
+  <!-- Results -->
+  <section class="card" id="results" hidden>
+    <div>Your score</div>
+    <div class="score" id="finalScore"></div>
+    <p id="finalMsg"></p>
+    <table id="mistakes"></table>
+    <button class="primary" id="againBtn">Try again</button>
+    <button id="setupBtn">Change settings</button>
+  </section>
+</main>
+
+<script>
+const PRONOUNS = ["je", "tu", "il / elle / on", "nous", "vous", "ils / elles"];
+const VERBS = {
+  "être":  ["suis", "es", "est", "sommes", "êtes", "sont"],
+  "avoir": ["ai", "as", "a", "avons", "avez", "ont"],
+  "aller": ["vais", "vas", "va", "allons", "allez", "vont"],
+  "faire": ["fais", "fais", "fait", "faisons", "faites", "font"],
+};
+// Short example sentences: {p} = pronoun slot, ___ = verb.
+const SENTENCES = {
+  "être":  ["{p} ___ étudiant.", "{p} ___ fatigué ?", "{p} ___ à la maison.", "{p} ___ en retard.", "{p} ___ très gentils.", "{p} ___ en vacances."],
+  "avoir": ["{p} ___ un chat.", "{p} ___ faim ?", "{p} ___ vingt ans.", "{p} ___ une voiture rouge.", "{p} ___ raison.", "{p} ___ deux enfants."],
+  "aller": ["{p} ___ au cinéma.", "{p} ___ à Paris ?", "{p} ___ bien.", "{p} ___ au marché.", "{p} ___ à la plage.", "{p} ___ à l'école."],
+  "faire": ["{p} ___ du sport.", "{p} ___ la cuisine ?", "{p} ___ ses devoirs.", "{p} ___ une promenade.", "{p} ___ les courses.", "{p} ___ du vélo."],
+};
+const SUBJECTS = [["je"], ["tu"], ["il", "elle", "on"], ["nous"], ["vous"], ["ils", "elles"]];
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const norm = s => s.trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ");
+
+// Setup UI
+Object.keys(VERBS).forEach(v => {
+  $("verbChoices").insertAdjacentHTML("beforeend",
+    `<label><input type="checkbox" name="verb" value="${v}" checked> ${v}</label>`);
+  $("refTables").insertAdjacentHTML("beforeend",
+    `<div><b>${v}</b>${VERBS[v].map((f, i) => `${i === 0 && /^[aeiouhé]/.test(f) ? "j'" : PRONOUNS[i].split(" / ")[0] + " "}${f}`).join("<br>")}</div>`);
+});
+["é", "è", "ê", "à", "ç"].forEach(ch => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = ch;
+  b.onclick = () => { const inp = $("answerInput"); const s = inp.selectionStart ?? inp.value.length;
+    inp.value = inp.value.slice(0, s) + ch + inp.value.slice(inp.selectionEnd ?? s); inp.focus(); inp.setSelectionRange(s + 1, s + 1); };
+  $("accentBar").appendChild(b);
+});
+
+let questions = [], idx = 0, score = 0, wrong = [], settings = {};
+
+function buildQuestions() {
+  const verbs = [...document.querySelectorAll('input[name=verb]:checked')].map(i => i.value);
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const count = document.querySelector('input[name=count]:checked').value;
+  settings = { verbs, mode, count };
+  let qs = [];
+  verbs.forEach(v => VERBS[v].forEach((form, person) => {
+    const subj = pick(SUBJECTS[person]);
+    let sentence = SENTENCES[v][person].replace("{p}", subj);
+    // Elision: je + vowel -> j'
+    if (subj === "je" && /^[aeiouhé]/.test(form)) sentence = sentence.replace("je ___", "j'___");
+    sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    const type = mode === "mixed" ? (Math.random() < 0.5 ? "choice" : "type") : mode;
+    qs.push({ verb: v, person, answer: form, sentence, type });
+  }));
+  shuffle(qs);
+  // "10"/"20" may exceed the pool: repeat with fresh shuffles if needed
+  const n = count === "all" ? qs.length : +count;
+  while (qs.length < n) qs = qs.concat(shuffle(qs.slice()));
+  return qs.slice(0, n);
+}
+
+function distractors(q) {
+  const pool = new Set();
+  VERBS[q.verb].forEach(f => f !== q.answer && pool.add(f));            // same verb, other persons
+  Object.keys(VERBS).forEach(v => { const f = VERBS[v][q.person]; if (f !== q.answer) pool.add(f); }); // same person, other verbs
+  return shuffle([...pool]).slice(0, 3);
+}
+
+function start() {
+  questions = buildQuestions();
+  if (!questions.length) { alert("Pick at least one verb."); return; }
+  idx = 0; score = 0; wrong = [];
+  $("setup").hidden = true; $("results").hidden = true; $("quiz").hidden = false;
+  show();
+}
+
+function show() {
+  const q = questions[idx];
+  $("progressText").textContent = `Question ${idx + 1} / ${questions.length}`;
+  $("scoreText").textContent = `Score: ${score}`;
+  $("progressBar").style.width = `${idx / questions.length * 100}%`;
+  $("prompt").innerHTML = q.sentence.replace("___", '<span class="blank">&nbsp;</span>');
+  $("hint").textContent = `Verb: ${q.verb}`;
+  $("feedback").className = "feedback"; $("feedback").textContent = "";
+  $("nextBtn").hidden = true;
+  $("options").innerHTML = "";
+  const isChoice = q.type === "choice";
+  $("options").hidden = !isChoice;
+  $("typeForm").hidden = isChoice; $("accentBar").hidden = isChoice;
+  if (isChoice) {
+    shuffle([q.answer, ...distractors(q)]).forEach(opt => {
+      const b = document.createElement("button");
+      b.textContent = opt;
+      b.onclick = () => answer(opt, b);
+      $("options").appendChild(b);
+    });
+  } else {
+    const inp = $("answerInput");
+    inp.value = ""; inp.disabled = false; inp.focus();
+    $("typeForm").querySelector("button").disabled = false;
+  }
+}
+
+function answer(given, btn) {
+  const q = questions[idx];
+  const ok = norm(given) === q.answer;
+  if (ok) score++; else wrong.push({ q, given });
+  $("prompt").innerHTML = q.sentence.replace("___", `<b>${q.answer}</b>`);
+  if (q.type === "choice") {
+    [...$("options").children].forEach(b => {
+      b.disabled = true;
+      if (b.textContent === q.answer) b.classList.add("correct");
+      else if (b === btn) b.classList.add("wrong");
+    });
+  } else {
+    $("answerInput").disabled = true;
+    $("typeForm").querySelector("button").disabled = true;
+  }
+  $("feedback").className = "feedback " + (ok ? "ok" : "bad");
+  $("feedback").textContent = ok ? "Correct ! Très bien." :
+    `Not quite. ${given ? `You wrote “${given}”. ` : ""}Correct: ${q.answer}`;
+  $("scoreText").textContent = `Score: ${score}`;
+  $("nextBtn").hidden = false; $("nextBtn").focus();
+}
+
+function next() {
+  idx++;
+  if (idx < questions.length) return show();
+  $("quiz").hidden = true; $("results").hidden = false;
+  const pct = Math.round(score / questions.length * 100);
+  $("finalScore").textContent = `${score} / ${questions.length}`;
+  $("finalMsg").textContent = pct === 100 ? "Parfait ! 🎉" : pct >= 80 ? "Très bien !" : pct >= 50 ? "Pas mal, keep practising." : "Courage ! Review the tables and try again.";
+  $("mistakes").innerHTML = wrong.length
+    ? `<tr><td><b>Sentence</b></td><td><b>Yours</b></td><td><b>Correct</b></td></tr>` +
+      wrong.map(w => `<tr><td>${w.q.sentence.replace("___", "…")}</td><td class="x">${w.given || "—"}</td><td class="v">${w.q.answer}</td></tr>`).join("")
+    : "";
+}
+
+$("startBtn").onclick = start;
+$("againBtn").onclick = start;
+$("setupBtn").onclick = () => { $("results").hidden = true; $("setup").hidden = false; };
+$("nextBtn").onclick = next;
+$("typeForm").onsubmit = e => { e.preventDefault(); if (!$("answerInput").disabled) answer($("answerInput").value); };
+// Re-apply the user's previous radio settings when restarting is automatic (inputs keep state).
+</script>
+</body>
+</html>
