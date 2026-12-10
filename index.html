@@ -1,277 +1,252 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>French verbs quiz: être, avoir, aller, faire</title>
+<title>Au marché de Noël – Quiz A1</title>
 <style>
-  :root {
-    --bg: #f6f7fb; --card: #fff; --ink: #1d2433; --muted: #667085;
-    --accent: #2f5bea; --ok: #1a7f4b; --ok-bg: #e6f6ed; --bad: #c0392b; --bad-bg: #fdecea;
-    --line: #e3e6ef; --radius: 12px;
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:#1d4466 linear-gradient(160deg,#0f2a44 0%,#1d4466 60%,#2b5a80 100%) fixed;
+    color:#1b1b1b;min-height:100%;padding:14px;
+    -webkit-user-select:none;user-select:none;overflow-x:hidden;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.45;
-    display: flex; justify-content: center; padding: 16px;
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .snow span{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh)}}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto}
+  header{text-align:center;color:#fff;margin-bottom:12px}
+  header h1{font-size:clamp(1.3rem,3.5vw,2.1rem);letter-spacing:.5px}
+  header p{opacity:.9;font-size:clamp(.85rem,2vw,1rem);margin-top:4px}
+  .bank{
+    background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.45);
+    border-radius:16px;padding:10px;min-height:70px;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;
+    margin-bottom:14px;transition:background .2s;
   }
-  main { width: 100%; max-width: 560px; }
-  h1 { font-size: 1.35rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
-  legend { font-weight: 600; margin-bottom: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips label {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-    border: 1px solid var(--line); border-radius: 999px; cursor: pointer; user-select: none;
+  .bank.empty::after{content:"✨ Toutes les cartes sont placées ! Clique sur « Vérifier ».";color:#fff;font-size:.95rem}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:760px){.cols{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:380px){.cols{grid-template-columns:1fr}}
+  .col{
+    background:#fffaf2;border-radius:16px;padding:8px;min-height:180px;
+    display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(0,0,0,.25);
+    border:3px solid transparent;transition:border-color .15s,transform .15s;
   }
-  .chips input { accent-color: var(--accent); }
-  button {
-    font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff;
-    padding: 10px 16px; cursor: pointer; color: var(--ink);
+  .col.over,.bank.over{border-color:#ffcc33;transform:scale(1.02)}
+  .bank.over{background:rgba(255,255,255,.22)}
+  .col.target{cursor:pointer;border-color:#ffcc33;border-style:dashed}
+  .col h2{font-size:clamp(.95rem,2.2vw,1.15rem);text-align:center;padding:6px 4px;border-radius:10px;color:#fff;margin-bottom:8px}
+  .col h2 small{display:block;font-weight:400;font-size:.72em;opacity:.9}
+  .col[data-cat="mange"] h2{background:#c0392b}
+  .col[data-cat="bois"] h2{background:#8e5a2b}
+  .col[data-cat="porte"] h2{background:#2471a3}
+  .col[data-cat="decore"] h2{background:#1e8449}
+  .drop{flex:1;display:flex;flex-direction:column;gap:6px;min-height:100px}
+  .card{
+    background:#fff;border:2px solid #d9d2c5;border-radius:12px;
+    padding:8px 12px;font-size:clamp(.9rem,2vw,1.02rem);font-weight:600;
+    cursor:grab;touch-action:none;display:flex;align-items:center;gap:6px;
+    box-shadow:0 2px 4px rgba(0,0,0,.15);transition:transform .1s,box-shadow .1s,background .2s,border-color .2s;
   }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  button:disabled { opacity: .5; cursor: default; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--muted); font-size: .9rem; }
-  .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
-  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
-  .prompt { font-size: 1.5rem; margin: 4px 0 6px; }
-  .prompt .blank { display: inline-block; min-width: 3.5em; border-bottom: 2px solid var(--ink); }
-  .hint { color: var(--muted); margin: 0 0 16px; }
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .options button { font-size: 1.1rem; padding: 12px; }
-  .options button.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
-  .options button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
-  .typein { display: flex; gap: 8px; }
-  .typein input {
-    flex: 1; font: inherit; font-size: 1.1rem; padding: 10px 12px;
-    border: 1px solid var(--line); border-radius: 8px; min-width: 0;
+  .card .e{font-size:1.25em}
+  .card:hover{transform:translateY(-1px)}
+  .card.sel{border-color:#ffcc33;box-shadow:0 0 0 3px #ffcc33}
+  .card.dragging{position:fixed;z-index:1000;pointer-events:none;cursor:grabbing;transform:rotate(-3deg) scale(1.05);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .card.ok{background:#d5f5e3;border-color:#27ae60}
+  .card.ko{background:#fadbd8;border-color:#e74c3c;animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .placeholder{border:2px dashed #ffcc33;border-radius:12px;height:40px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:14px}
+  button{
+    font:inherit;font-weight:700;font-size:1rem;border:none;border-radius:999px;
+    padding:10px 22px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .1s;
   }
-  .accents { display: flex; gap: 6px; margin-top: 8px; }
-  .accents button { padding: 6px 10px; }
-  .feedback { margin-top: 16px; padding: 10px 12px; border-radius: 8px; display: none; }
-  .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
-  .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); }
-  .actions { margin-top: 16px; display: flex; justify-content: flex-end; }
-  .score { font-size: 2.4rem; font-weight: 700; margin: 4px 0; }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
-  td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
-  td.x { color: var(--bad); } td.v { color: var(--ok); }
-  details { margin-top: 16px; }
-  summary { cursor: pointer; color: var(--accent); }
-  .ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; font-size: .9rem; }
-  .ref div { border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
-  .ref b { display: block; margin-bottom: 4px; }
-  [hidden] { display: none !important; }
+  button:active{transform:scale(.96)}
+  #check{background:#ffcc33;color:#3a2a00}
+  #reset{background:#fff;color:#1d4466}
+  #hint{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:none}
+  #result{color:#fff;font-weight:700;font-size:1.05rem;min-height:1.4em;text-align:center;width:100%}
+  .en{display:none;font-weight:400;font-size:.8em;color:#777;margin-left:auto}
+  body.hints .en{display:inline}
+  footer{color:rgba(255,255,255,.6);text-align:center;font-size:.75rem;margin-top:10px}
 </style>
 </head>
 <body>
-<main>
-  <h1>Conjugaison : être, avoir, aller, faire</h1>
-  <p class="sub">Present tense (présent de l'indicatif)</p>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+  <header>
+    <h1>🎄 Au marché de Noël 🎄</h1>
+    <p>Glisse chaque mot dans la bonne colonne. <br>(Drag each word into the right column, or tap a word, then tap a column.)</p>
+  </header>
 
-  <!-- Setup -->
-  <section class="card" id="setup">
-    <fieldset>
-      <legend>Verbs</legend>
-      <div class="chips" id="verbChoices"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Question type</legend>
-      <div class="chips">
-        <label><input type="radio" name="mode" value="mixed" checked> Mixed</label>
-        <label><input type="radio" name="mode" value="choice"> Multiple choice</label>
-        <label><input type="radio" name="mode" value="type"> Type the answer</label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Number of questions</legend>
-      <div class="chips">
-        <label><input type="radio" name="count" value="10" checked> 10</label>
-        <label><input type="radio" name="count" value="20"> 20</label>
-        <label><input type="radio" name="count" value="all"> All</label>
-      </div>
-    </fieldset>
-    <button class="primary" id="startBtn">Start quiz</button>
-    <details>
-      <summary>Show conjugation tables</summary>
-      <div class="ref" id="refTables"></div>
-    </details>
-  </section>
+  <div class="bank" id="bank" data-cat="bank"></div>
 
-  <!-- Quiz -->
-  <section class="card" id="quiz" hidden>
-    <div class="top"><span id="progressText"></span><span id="scoreText"></span></div>
-    <div class="bar"><div id="progressBar"></div></div>
-    <p class="prompt" id="prompt"></p>
-    <p class="hint" id="hint"></p>
-    <div class="options" id="options"></div>
-    <form class="typein" id="typeForm" hidden>
-      <input id="answerInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer">
-      <button class="primary" type="submit">Check</button>
-    </form>
-    <div class="accents" id="accentBar" hidden></div>
-    <div class="feedback" id="feedback"></div>
-    <div class="actions"><button class="primary" id="nextBtn" hidden>Next →</button></div>
-  </section>
+  <div class="cols">
+    <div class="col" data-cat="mange"><h2>🍽️ Je mange…<small>I eat</small></h2><div class="drop"></div></div>
+    <div class="col" data-cat="bois"><h2>☕ Je bois…<small>I drink</small></h2><div class="drop"></div></div>
+    <div class="col" data-cat="porte"><h2>🧣 Je porte…<small>I wear</small></h2><div class="drop"></div></div>
+    <div class="col" data-cat="decore"><h2>🎄 Je décore avec…<small>I decorate with</small></h2><div class="drop"></div></div>
+  </div>
 
-  <!-- Results -->
-  <section class="card" id="results" hidden>
-    <div>Your score</div>
-    <div class="score" id="finalScore"></div>
-    <p id="finalMsg"></p>
-    <table id="mistakes"></table>
-    <button class="primary" id="againBtn">Try again</button>
-    <button id="setupBtn">Change settings</button>
-  </section>
-</main>
+  <div class="bar">
+    <button id="check">✅ Vérifier</button>
+    <button id="reset">🔄 Recommencer</button>
+    <button id="hint">🇬🇧 Aide : OFF</button>
+    <div id="result" aria-live="polite"></div>
+  </div>
+  <footer>Niveau A1 · Vocabulaire : la nourriture, les boissons, les vêtements, Noël</footer>
+</div>
 
 <script>
-const PRONOUNS = ["je", "tu", "il / elle / on", "nous", "vous", "ils / elles"];
-const VERBS = {
-  "être":  ["suis", "es", "est", "sommes", "êtes", "sont"],
-  "avoir": ["ai", "as", "a", "avons", "avez", "ont"],
-  "aller": ["vais", "vas", "va", "allons", "allez", "vont"],
-  "faire": ["fais", "fais", "fait", "faisons", "faites", "font"],
-};
-// Short example sentences: {p} = pronoun slot, ___ = verb.
-const SENTENCES = {
-  "être":  ["{p} ___ étudiant.", "{p} ___ fatigué ?", "{p} ___ à la maison.", "{p} ___ en retard.", "{p} ___ très gentils.", "{p} ___ en vacances."],
-  "avoir": ["{p} ___ un chat.", "{p} ___ faim ?", "{p} ___ vingt ans.", "{p} ___ une voiture rouge.", "{p} ___ raison.", "{p} ___ deux enfants."],
-  "aller": ["{p} ___ au cinéma.", "{p} ___ à Paris ?", "{p} ___ bien.", "{p} ___ au marché.", "{p} ___ à la plage.", "{p} ___ à l'école."],
-  "faire": ["{p} ___ du sport.", "{p} ___ la cuisine ?", "{p} ___ ses devoirs.", "{p} ___ une promenade.", "{p} ___ les courses.", "{p} ___ du vélo."],
-};
-const SUBJECTS = [["je"], ["tu"], ["il", "elle", "on"], ["nous"], ["vous"], ["ils", "elles"]];
+(function(){
+  var WORDS = [
+    {fr:"le pain d'épices", en:"gingerbread", e:"🍪", c:"mange"},
+    {fr:"la crêpe", en:"pancake", e:"🥞", c:"mange"},
+    {fr:"le fromage", en:"cheese", e:"🧀", c:"mange"},
+    {fr:"la pomme", en:"apple", e:"🍎", c:"mange"},
+    {fr:"le chocolat chaud", en:"hot chocolate", e:"🍫", c:"bois"},
+    {fr:"le café", en:"coffee", e:"☕", c:"bois"},
+    {fr:"le jus d'orange", en:"orange juice", e:"🍊", c:"bois"},
+    {fr:"l'eau", en:"water", e:"💧", c:"bois"},
+    {fr:"l'écharpe", en:"scarf", e:"🧣", c:"porte"},
+    {fr:"le bonnet", en:"beanie", e:"🧢", c:"porte"},
+    {fr:"les gants", en:"gloves", e:"🧤", c:"porte"},
+    {fr:"le manteau", en:"coat", e:"🧥", c:"porte"},
+    {fr:"le sapin", en:"fir tree", e:"🌲", c:"decore"},
+    {fr:"l'étoile", en:"star", e:"⭐", c:"decore"},
+    {fr:"la bougie", en:"candle", e:"🕯️", c:"decore"},
+    {fr:"la boule", en:"bauble", e:"🔴", c:"decore"}
+  ];
 
-const $ = id => document.getElementById(id);
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const norm = s => s.trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ");
+  var bank = document.getElementById('bank');
+  var result = document.getElementById('result');
+  var cols = Array.prototype.slice.call(document.querySelectorAll('.col'));
+  var selected = null;
 
-// Setup UI
-Object.keys(VERBS).forEach(v => {
-  $("verbChoices").insertAdjacentHTML("beforeend",
-    `<label><input type="checkbox" name="verb" value="${v}" checked> ${v}</label>`);
-  $("refTables").insertAdjacentHTML("beforeend",
-    `<div><b>${v}</b>${VERBS[v].map((f, i) => `${i === 0 && /^[aeiouhé]/.test(f) ? "j'" : PRONOUNS[i].split(" / ")[0] + " "}${f}`).join("<br>")}</div>`);
-});
-["é", "è", "ê", "à", "ç"].forEach(ch => {
-  const b = document.createElement("button");
-  b.type = "button"; b.textContent = ch;
-  b.onclick = () => { const inp = $("answerInput"); const s = inp.selectionStart ?? inp.value.length;
-    inp.value = inp.value.slice(0, s) + ch + inp.value.slice(inp.selectionEnd ?? s); inp.focus(); inp.setSelectionRange(s + 1, s + 1); };
-  $("accentBar").appendChild(b);
-});
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 
-let questions = [], idx = 0, score = 0, wrong = [], settings = {};
+  function zoneOf(el){ return el.closest('.col') || el.closest('.bank'); }
+  function dropArea(zone){ return zone.classList.contains('bank') ? zone : zone.querySelector('.drop'); }
 
-function buildQuestions() {
-  const verbs = [...document.querySelectorAll('input[name=verb]:checked')].map(i => i.value);
-  const mode = document.querySelector('input[name=mode]:checked').value;
-  const count = document.querySelector('input[name=count]:checked').value;
-  settings = { verbs, mode, count };
-  let qs = [];
-  verbs.forEach(v => VERBS[v].forEach((form, person) => {
-    const subj = pick(SUBJECTS[person]);
-    let sentence = SENTENCES[v][person].replace("{p}", subj);
-    // Elision: je + vowel -> j'
-    if (subj === "je" && /^[aeiouhé]/.test(form)) sentence = sentence.replace("je ___", "j'___");
-    sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
-    const type = mode === "mixed" ? (Math.random() < 0.5 ? "choice" : "type") : mode;
-    qs.push({ verb: v, person, answer: form, sentence, type });
-  }));
-  shuffle(qs);
-  // "10"/"20" may exceed the pool: repeat with fresh shuffles if needed
-  const n = count === "all" ? qs.length : +count;
-  while (qs.length < n) qs = qs.concat(shuffle(qs.slice()));
-  return qs.slice(0, n);
-}
-
-function distractors(q) {
-  const pool = new Set();
-  VERBS[q.verb].forEach(f => f !== q.answer && pool.add(f));            // same verb, other persons
-  Object.keys(VERBS).forEach(v => { const f = VERBS[v][q.person]; if (f !== q.answer) pool.add(f); }); // same person, other verbs
-  return shuffle([...pool]).slice(0, 3);
-}
-
-function start() {
-  questions = buildQuestions();
-  if (!questions.length) { alert("Pick at least one verb."); return; }
-  idx = 0; score = 0; wrong = [];
-  $("setup").hidden = true; $("results").hidden = true; $("quiz").hidden = false;
-  show();
-}
-
-function show() {
-  const q = questions[idx];
-  $("progressText").textContent = `Question ${idx + 1} / ${questions.length}`;
-  $("scoreText").textContent = `Score: ${score}`;
-  $("progressBar").style.width = `${idx / questions.length * 100}%`;
-  $("prompt").innerHTML = q.sentence.replace("___", '<span class="blank">&nbsp;</span>');
-  $("hint").textContent = `Verb: ${q.verb}`;
-  $("feedback").className = "feedback"; $("feedback").textContent = "";
-  $("nextBtn").hidden = true;
-  $("options").innerHTML = "";
-  const isChoice = q.type === "choice";
-  $("options").hidden = !isChoice;
-  $("typeForm").hidden = isChoice; $("accentBar").hidden = isChoice;
-  if (isChoice) {
-    shuffle([q.answer, ...distractors(q)]).forEach(opt => {
-      const b = document.createElement("button");
-      b.textContent = opt;
-      b.onclick = () => answer(opt, b);
-      $("options").appendChild(b);
-    });
-  } else {
-    const inp = $("answerInput");
-    inp.value = ""; inp.disabled = false; inp.focus();
-    $("typeForm").querySelector("button").disabled = false;
+  function clearMarks(){
+    document.querySelectorAll('.card').forEach(function(c){c.classList.remove('ok','ko')});
+    result.textContent='';
   }
-}
-
-function answer(given, btn) {
-  const q = questions[idx];
-  const ok = norm(given) === q.answer;
-  if (ok) score++; else wrong.push({ q, given });
-  $("prompt").innerHTML = q.sentence.replace("___", `<b>${q.answer}</b>`);
-  if (q.type === "choice") {
-    [...$("options").children].forEach(b => {
-      b.disabled = true;
-      if (b.textContent === q.answer) b.classList.add("correct");
-      else if (b === btn) b.classList.add("wrong");
-    });
-  } else {
-    $("answerInput").disabled = true;
-    $("typeForm").querySelector("button").disabled = true;
+  function updateBank(){ bank.classList.toggle('empty', bank.querySelectorAll('.card').length===0); }
+  function deselect(){
+    if(selected){selected.classList.remove('sel');selected=null}
+    cols.forEach(function(c){c.classList.remove('target')});
   }
-  $("feedback").className = "feedback " + (ok ? "ok" : "bad");
-  $("feedback").textContent = ok ? "Correct ! Très bien." :
-    `Not quite. ${given ? `You wrote “${given}”. ` : ""}Correct: ${q.answer}`;
-  $("scoreText").textContent = `Score: ${score}`;
-  $("nextBtn").hidden = false; $("nextBtn").focus();
-}
+  function place(card, zone){
+    dropArea(zone).appendChild(card);
+    card.classList.remove('ok','ko');
+    result.textContent='';
+    updateBank();
+  }
 
-function next() {
-  idx++;
-  if (idx < questions.length) return show();
-  $("quiz").hidden = true; $("results").hidden = false;
-  const pct = Math.round(score / questions.length * 100);
-  $("finalScore").textContent = `${score} / ${questions.length}`;
-  $("finalMsg").textContent = pct === 100 ? "Parfait ! 🎉" : pct >= 80 ? "Très bien !" : pct >= 50 ? "Pas mal, keep practising." : "Courage ! Review the tables and try again.";
-  $("mistakes").innerHTML = wrong.length
-    ? `<tr><td><b>Sentence</b></td><td><b>Yours</b></td><td><b>Correct</b></td></tr>` +
-      wrong.map(w => `<tr><td>${w.q.sentence.replace("___", "…")}</td><td class="x">${w.given || "—"}</td><td class="v">${w.q.answer}</td></tr>`).join("")
-    : "";
-}
+  function build(){
+    bank.innerHTML=''; cols.forEach(function(c){c.querySelector('.drop').innerHTML=''});
+    shuffle(WORDS.slice()).forEach(function(w){
+      var d=document.createElement('div');
+      d.className='card'; d.dataset.cat=w.c; d.tabIndex=0;
+      d.innerHTML='<span class="e">'+w.e+'</span><span>'+w.fr+'</span><span class="en">'+w.en+'</span>';
+      attach(d); bank.appendChild(d);
+    });
+    deselect(); clearMarks(); updateBank();
+  }
 
-$("startBtn").onclick = start;
-$("againBtn").onclick = start;
-$("setupBtn").onclick = () => { $("results").hidden = true; $("setup").hidden = false; };
-$("nextBtn").onclick = next;
-$("typeForm").onsubmit = e => { e.preventDefault(); if (!$("answerInput").disabled) answer($("answerInput").value); };
-// Re-apply the user's previous radio settings when restarting is automatic (inputs keep state).
+  // ---- Pointer drag (mouse + touch + pen) with tap fallback ----
+  function attach(card){
+    card.addEventListener('pointerdown', function(ev){
+      if(ev.button!==undefined && ev.button!==0) return;
+      ev.preventDefault();
+      var startX=ev.clientX, startY=ev.clientY, dragging=false, ph=null, hover=null;
+      var rect=card.getBoundingClientRect(), offX=startX-rect.left, offY=startY-rect.top;
+      try{card.setPointerCapture(ev.pointerId)}catch(e){}
+
+      function move(e){
+        if(!dragging){
+          if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)<8) return;
+          dragging=true; deselect();
+          ph=document.createElement('div'); ph.className='placeholder'; ph.style.height=rect.height+'px'; ph.style.width=rect.width+'px';
+          card.parentNode.insertBefore(ph, card);
+          card.style.width=rect.width+'px';
+          card.classList.add('dragging');
+        }
+        card.style.left=(e.clientX-offX)+'px'; card.style.top=(e.clientY-offY)+'px';
+        var under=document.elementFromPoint(e.clientX,e.clientY);
+        var z= under ? zoneOf(under) : null;
+        if(z!==hover){ if(hover) hover.classList.remove('over'); hover=z; if(hover) hover.classList.add('over'); }
+      }
+      function up(e){
+        card.removeEventListener('pointermove',move);
+        card.removeEventListener('pointerup',up);
+        card.removeEventListener('pointercancel',up);
+        if(!dragging){ tap(card); return; }
+        if(hover) hover.classList.remove('over');
+        card.classList.remove('dragging'); card.style.left=card.style.top=card.style.width='';
+        if(hover && e.type==='pointerup'){ ph.remove(); place(card, hover); }
+        else { ph.parentNode.insertBefore(card, ph); ph.remove(); }
+      }
+      card.addEventListener('pointermove',move);
+      card.addEventListener('pointerup',up);
+      card.addEventListener('pointercancel',up);
+    });
+    card.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(card)} });
+  }
+
+  function tap(card){
+    if(selected===card){ deselect(); return; }
+    deselect(); selected=card; card.classList.add('sel');
+    cols.forEach(function(c){ if(c!==zoneOf(card)) c.classList.add('target') });
+  }
+
+  cols.concat([bank]).forEach(function(z){
+    z.addEventListener('click', function(e){
+      if(!selected || e.target.closest('.card')) return;
+      var card=selected; deselect(); place(card, z);
+    });
+  });
+
+  document.getElementById('check').addEventListener('click', function(){
+    deselect();
+    var good=0, placed=0;
+    cols.forEach(function(col){
+      col.querySelectorAll('.card').forEach(function(c){
+        placed++;
+        var ok=c.dataset.cat===col.dataset.cat;
+        c.classList.remove('ok','ko'); void c.offsetWidth;
+        c.classList.add(ok?'ok':'ko'); if(ok) good++;
+      });
+    });
+    var total=WORDS.length;
+    if(good===total) result.textContent='🎉 Bravo ! '+good+'/'+total+' — Joyeux Noël !';
+    else if(placed<total) result.textContent='⭐ '+good+'/'+total+' correct. Il reste '+(total-placed)+' mot(s) à placer.';
+    else result.textContent='⭐ '+good+'/'+total+' correct. Déplace les cartes rouges et réessaie !';
+  });
+  document.getElementById('reset').addEventListener('click', build);
+  var hintBtn=document.getElementById('hint');
+  hintBtn.addEventListener('click', function(){
+    var on=document.body.classList.toggle('hints');
+    hintBtn.textContent='🇬🇧 Aide : '+(on?'ON':'OFF');
+  });
+
+  // snow
+  var snow=document.getElementById('snow');
+  for(var i=0;i<28;i++){
+    var s=document.createElement('span'); s.textContent='❄';
+    s.style.left=Math.random()*100+'%';
+    s.style.fontSize=(8+Math.random()*14)+'px';
+    s.style.animationDuration=(6+Math.random()*10)+'s';
+    s.style.animationDelay=(-Math.random()*16)+'s';
+    snow.appendChild(s);
+  }
+
+  build();
+})();
 </script>
 </body>
 </html>
